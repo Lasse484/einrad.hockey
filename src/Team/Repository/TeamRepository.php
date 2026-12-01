@@ -58,18 +58,13 @@ class TeamRepository
             ->setParameter('ausrichter', $team)
         ;
 
-        $sort = static function (Turnier $turnier) {
-            if ($turnier->isCanceled()) {
-                return 1;
-            }
-            if ($turnier->isErgebnisPhase()) {
-                return 1;
-            }
-            return -1;
-        };
+        // Offene Turniere zuerst, abgesagte und abgeschlossene danach - jeweils nach Datum (#413)
+        $gruppe = static fn(Turnier $turnier): int => ($turnier->isCanceled() || $turnier->isErgebnisPhase()) ? 1 : 0;
+        $sort = static fn(Turnier $a, Turnier $b): int
+            => [$gruppe($a), $a->getDatum(), $a->id()] <=> [$gruppe($b), $b->getDatum(), $b->id()];
 
         $result = $query->getQuery()->getResult();
-        uasort($result, $sort);
+        usort($result, $sort);
 
         return new ArrayCollection($result);
     }
