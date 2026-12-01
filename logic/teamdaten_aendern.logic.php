@@ -49,6 +49,17 @@ if (
     Helper::reload($path);
 }
 
+// Auswahl der Turnierblöcke für Mails über neue Turniere (#149)
+if (isset($_POST['mail_bloecke_aendern'])) {
+    $gewaehlt = array_values(array_intersect(Config::BLOCK_ALL, (array) ($_POST['mail_bloecke'] ?? [])));
+    $team->getDetails()->setMailBloecke(count($gewaehlt) === count(Config::BLOCK_ALL) ? null : $gewaehlt);
+    TeamRepository::get()->speichern($team);
+    Html::info(empty($gewaehlt)
+        ? "Ihr erhaltet keine Mails mehr über neue Turniere."
+        : "Die Auswahl für Mails über neue Turniere wurde gespeichert.");
+    Helper::reload($path);
+}
+
 // Teamkürzel ändern (#253, #254)
 if (isset($_POST['kuerzel_aendern'])) {
     $kuerzel = TeamValidator::normalisiereKuerzel($_POST['kuerzel'] ?? '');

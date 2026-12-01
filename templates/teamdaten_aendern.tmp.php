@@ -110,6 +110,30 @@
         Zuschauern dein Team zu identifizieren. Die Farbe eures 1. Trikots wird bevorzugt im Spielplan angegeben.
     </p>
 </div>
+<?php $mail_bloecke = $team->getDetails()?->getMailBloecke(); ?>
+<form method='post' class="w3-panel w3-card">
+    <h2 class="w3-text-primary"><?= Html::icon("mark_email_unread", 16, 28) ?> Mails zu neuen Turnieren</h2>
+    <p class="w3-text-grey">
+        Wird ein neues Turnier eingetragen, für das ihr spielberechtigt seid, erhalten eure Infomail-Adressen eine
+        E-Mail. Hier könnt ihr auswählen, für welche Turnierblöcke ihr diese Mails erhalten möchtet.
+        „ABCDEF“ steht für blockfreie Turniere.
+    </p>
+    <div class="w3-row">
+        <?php foreach (Config::BLOCK_ALL as $block) { ?>
+            <div class="w3-col s4 m3 l2">
+                <input type="checkbox" class="w3-check" name="mail_bloecke[]" value="<?= $block ?>"
+                       id="mail_block_<?= $block ?>"
+                       <?= ($mail_bloecke === null || in_array($block, $mail_bloecke, true)) ? 'checked' : '' ?>>
+                <label for="mail_block_<?= $block ?>" style="cursor: pointer"><?= $block ?></label>
+            </div>
+        <?php } // end foreach?>
+    </div>
+    <p>
+        <button type="submit" name="mail_bloecke_aendern" class="w3-button w3-tertiary">
+            <?= Html::icon("save") ?> Auswahl speichern
+        </button>
+    </p>
+</form>
 <form method='post' class="w3-panel w3-card">
     <h2 class="w3-text-primary"><?= Html::icon("label", 16, 28) ?> Teamkürzel</h2>
     <p>

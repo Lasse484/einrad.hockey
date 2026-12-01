@@ -25,6 +25,10 @@ class Teamdetails
     #[ORM\Column(name: "homepage", type: "string", length: 255, nullable: true)]
     private ?string $homepage;
 
+    /** Kommagetrennte Turnierblöcke, zu denen Mails über neue Turniere kommen; null = alle (#149) */
+    #[ORM\Column(name: "mail_bloecke", type: "string", length: 255, nullable: true)]
+    private ?string $mailBloecke = null;
+
     #[ORM\Column(name: "ligavertreter", type: "string", length: 255, nullable: true)]
     private ?string $ligavertreter;
 
@@ -71,6 +75,33 @@ class Teamdetails
         $this->verein = $verein;
 
         return $this;
+    }
+
+    /**
+     * @return string[]|null Gewählte Turnierblöcke für Mails über neue Turniere, null = alle Blöcke
+     */
+    public function getMailBloecke(): ?array
+    {
+        return $this->mailBloecke === null ? null : array_values(array_filter(explode(',', $this->mailBloecke)));
+    }
+
+    /**
+     * @param string[]|null $bloecke null = alle Blöcke
+     */
+    public function setMailBloecke(?array $bloecke): self
+    {
+        $this->mailBloecke = $bloecke === null ? null : implode(',', $bloecke);
+
+        return $this;
+    }
+
+    /**
+     * Möchte das Team über neue Turniere dieses Blocks informiert werden?
+     */
+    public function willMailFuerBlock(?string $block): bool
+    {
+        $bloecke = $this->getMailBloecke();
+        return $bloecke === null || in_array($block, $bloecke, true);
     }
 
     public function getHomepage(): ?string

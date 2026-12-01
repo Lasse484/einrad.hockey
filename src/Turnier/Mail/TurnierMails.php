@@ -31,6 +31,7 @@ class TurnierMails
                     TurnierService::isSetzBerechtigt($turnier, $team)
                     && !TeamValidator::isAmKalenderTagAufSetzliste($turnier, $team)
                     && $turnier->getAusrichter()->id() != $team->id()
+                    && ($team->getDetails()?->willMailFuerBlock($turnier->getBlock()) ?? true)
                 ) {
                     $betreff = "Neues " . $turnier->getBlock() . "-Turnier in " . $turnier->getDetails()->getOrt();
                     ob_start();

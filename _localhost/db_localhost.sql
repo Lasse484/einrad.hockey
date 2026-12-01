@@ -23999,3 +23999,6 @@ ALTER TABLE `teams_liga`
 ALTER TABLE `spiele`
     ADD COLUMN `halbzeit_a` INT(11) NULL DEFAULT NULL AFTER `tore_b`,
     ADD COLUMN `halbzeit_b` INT(11) NULL DEFAULT NULL AFTER `halbzeit_a`;
+-- #149: Auswahl, zu welchen Turnierblöcken Mails über neue Turniere verschickt werden (NULL = alle)
+ALTER TABLE `teams_details`
+    ADD COLUMN `mail_bloecke` VARCHAR(255) NULL DEFAULT NULL;
