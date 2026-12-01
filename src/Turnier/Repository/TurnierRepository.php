@@ -109,7 +109,15 @@ class TurnierRepository
             ->setParameter('phase', "ergebnis")
         ;
 
-        return new ArrayCollection($query->getQuery()->execute());
+        // Abgesagte Turniere und Spaßturniere ohne eingetragenes Ergebnis gehören nicht in die Ergebnislisten.
+        // So kann der LA ein Spaßturnier einfach in die Ergebnisphase versetzen, um es abzuschließen (#415).
+        $turniere = array_filter(
+            $query->getQuery()->execute(),
+            static fn(Turnier $turnier): bool => !$turnier->isCanceled()
+                && !($turnier->isSpassturnier() && $turnier->getErgebnis()->isEmpty()),
+        );
+
+        return new ArrayCollection(array_values($turniere));
     }
 
     /**
