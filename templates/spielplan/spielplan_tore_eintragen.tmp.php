@@ -48,7 +48,7 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                 </th>
             </tr>
             <?php foreach ($spielplan->getSpiele() as $spiel_id => $spiel) { ?>
-                <tr <?php if (null !== $spiel->getToreA()
+                <tr id="spiel_<?= $spiel_id ?>" style="scroll-margin-top: 80px" <?php if (null !== $spiel->getToreA()
                         && null !== $spiel->getToreB()
                         && !$spielplan->hatPenaltySpiel($spiel_id, true)) { ?>
                         class="w3-pale-green"

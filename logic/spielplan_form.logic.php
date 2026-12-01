@@ -34,6 +34,7 @@ $to_int = static fn($wert) => is_numeric($wert) ? (int) $wert : null;
 
 if (isset($_POST["tore_speichern"])) {
     // Neu eingetragene Tore speichern
+    $letztes_spiel_id = null; // Nach dem Neuladen wird zum zuletzt bearbeiteten Spiel gescrollt (#132)
     foreach ($spielplan->getSpiele() as $spiel_id => $spiel) {
         if (
             (string) $spiel->getToreA() === ($_POST["tore_a"][$spiel_id] ?? '')
@@ -51,6 +52,7 @@ if (isset($_POST["tore_speichern"])) {
             $to_int($_POST["penalty_a"][$spiel_id] ?? ''),
             $to_int($_POST["penalty_b"][$spiel_id] ?? ''),
         );
+        $letztes_spiel_id = $spiel_id;
         Discord::tickerUpdate([
             'teamname_a' => $spiel->getTeamnameA(),
             'teamname_b' => $spiel->getTeamnameB(),
@@ -62,7 +64,7 @@ if (isset($_POST["tore_speichern"])) {
     }
 
     Html::info("Spielergebnisse wurden gespeichert.");
-    Helper::reload(get: "?turnier_id=" . $turnier_id);
+    Helper::reload(get: "?turnier_id=" . $turnier_id . ($letztes_spiel_id !== null ? "#spiel_" . $letztes_spiel_id : ""));
 }
 
 //Turnierergebnisse speichern
