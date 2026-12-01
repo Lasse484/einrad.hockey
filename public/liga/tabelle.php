@@ -78,7 +78,7 @@ include '../../templates/header.tmp.php';?>
         <b>Blitztabelle:</b> Der <?= $live_spieltag ?>. Spieltag läuft noch. Es sind noch nicht alle Turnierergebnisse
         eingetragen, die Tabelle ist daher vorläufig. Die Blöcke der Teams ändern sich erst, wenn der Spieltag abgeschlossen ist.
     </p>
-<?php } // endif ?>
+<?php } // endif?>
 
 <!-- Auswahl des Spieltages ueber der Meisterschaftstabelle -->
 <?php include '../../templates/tabellen/spieltagsauswahl.tmp.php'; ?>
@@ -107,7 +107,7 @@ include '../../templates/header.tmp.php';?>
         <b>Blitztabelle:</b> Der <?= $live_spieltag ?>. Spieltag läuft noch. Es sind noch nicht alle Turnierergebnisse
         eingetragen, die Tabelle ist daher vorläufig. Die Blöcke der Teams ändern sich erst, wenn der Spieltag abgeschlossen ist.
     </p>
-<?php } // endif ?>
+<?php } // endif?>
 
 <!-- Auswahl des Spieltages ueber der Rangtabelle -->  
 <?php include '../../templates/tabellen/spieltagsauswahl.tmp.php'; ?>

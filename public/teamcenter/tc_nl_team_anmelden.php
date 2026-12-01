@@ -23,7 +23,7 @@ if (isset($_POST['nl_anmelden'])) {
 
 Html::$titel = "Nichtligateam anmelden | Teamcenter";
 include '../../templates/header.tmp.php'; ?>
-<?php include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154) ?>
+<?php include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154)?>
     <div class="w3-panel w3-card-4">
         <h3 class="w3-text-primary"><?= TurnierSnippets::ortWochentagDatumBlock($turnier) ?></h3>
         <?= TurnierSnippets::getListen($turnier) ?>

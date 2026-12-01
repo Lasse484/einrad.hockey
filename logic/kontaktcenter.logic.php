@@ -6,7 +6,6 @@ use App\Turnier\Repository\TurnierRepository;
 use App\Ligaleitung\Service\LigaleitungService;
 use App\Tabelle\Service\TabelleService;
 
-
 // Für die Turnierauswahl
 $turniere = TurnierRepository::get()->getAlleTurniere();
 
