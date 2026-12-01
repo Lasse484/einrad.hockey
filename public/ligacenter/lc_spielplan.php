@@ -13,6 +13,7 @@ require_once '../../logic/spielplan_form.logic.php'; //Wertet Formular aus
 Html::$titel = "Ergebnisse eintragen | Ligacenter";
 Html::$content = "Der Spielplan für das Einradhockey-Turnier in " . $spielplan->getTurnier()->getDetails()->getOrt() . " am " . $spielplan->getTurnier()->getDatum()->format("d.m.Y");
 include '../../templates/header.tmp.php';
+include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154)
 include '../../templates/spielplan/spielplan_titel.tmp.php'; // Titel
 ?>
 

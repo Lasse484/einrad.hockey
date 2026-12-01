@@ -11,5 +11,6 @@ require_once '../../logic/turnier_report.logic.php';
 ////////////////////////////////////LAYOUT///////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 include '../../templates/header.tmp.php';
+include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154)
 include '../../templates/turnier_report.tmp.php';
 include '../../templates/footer.tmp.php';

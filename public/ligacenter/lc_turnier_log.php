@@ -25,6 +25,7 @@ if ($turnierEntity === null) {
 ////////////////////////////////////LAYOUT///////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 include '../../templates/header.tmp.php'; ?>
+<?php include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154) ?>
 
     <h2>Turnierlog</h2>
     <h2><?= TurnierSnippets::nameBrTitel($turnierEntity) ?></h2>

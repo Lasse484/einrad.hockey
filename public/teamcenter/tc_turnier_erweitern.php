@@ -19,6 +19,7 @@ $saison = (isset($_GET['saison'])) ? (int) $_GET['saison'] : Config::SAISON;
 ////////////////////////////////////LAYOUT///////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 include '../../templates/header.tmp.php';
+include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154)
 ?>
 
 <h1 class="w3-text-primary">Turnier erweitern</h1>

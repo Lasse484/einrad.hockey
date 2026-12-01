@@ -167,6 +167,7 @@ if ($turnier->getArt() === 'final') {
 /////////////////////////////////////////////////////////////////////////////
 
 include '../../templates/header.tmp.php';
+include '../../templates/turnier/turnier_links_panel.tmp.php'; // Links zum Turnier (#154)
 ?>
 
     <!-- Überschrift -->
