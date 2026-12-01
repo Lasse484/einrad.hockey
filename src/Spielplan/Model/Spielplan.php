@@ -52,6 +52,14 @@ final class Spielplan
         return $this->teamliste;
     }
 
+    /**
+     * Kurzbezeichnung eines Teams für die Schiri-Einteilung: Teamkürzel, sonst Team-ID (#253).
+     */
+    public function getSchiriKuerzel(int $teamId): string
+    {
+        return (string) ($this->teamliste[$teamId]['kuerzel'] ?? $teamId);
+    }
+
     public function getAnzahlTeams(): int
     {
         return count($this->teamliste);

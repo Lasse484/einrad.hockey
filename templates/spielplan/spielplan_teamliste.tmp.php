@@ -4,14 +4,14 @@
     <div class="w3-responsive w3-card-4">
         <table class="w3-table w3-striped w3-centered" style="white-space: nowrap;">
             <tr class="w3-primary">
-                <th><?= Html::icon("info_outline") ?><br>Team-ID</th>
+                <th><?= Html::icon("info_outline") ?><br>Kürzel</th>
                 <th><?= Html::icon("group") ?><br>Team</th>
                 <th><?= Html::icon("reorder") ?><br>Block</th>
                 <th class="w3-hide-small"><?= Html::icon("arrow_circle_up") ?><br>Wertung</th>
             </tr>
             <?php foreach ($spielplan->getTeamliste() as $team_id => $team) { ?>
                 <tr>
-                    <td><?= $team_id ?></td>
+                    <td><?= e($spielplan->getSchiriKuerzel($team_id)) ?></td>
                     <td><?= $team['teamname'] ?></td>
                     <td><?= $team['tblock'] ?? "" ?></td>
                     <td class="w3-hide-small"><?= $team['wertigkeit'] ?? "" ?></td>
@@ -37,6 +37,7 @@
             <table class="w3-table w3-striped w3-centered" style="white-space: nowrap;">
                 <tr class="w3-primary">
                     <th><?= Html::icon("info_outline") ?><br>Team-ID</th>
+                    <th><?= Html::icon("label") ?><br>Kürzel</th>
                     <th><?= Html::icon("group") ?><br>Team</th>
                     <th><?= Html::icon("reorder") ?><br>Block</th>
                     <th><?= Html::icon("arrow_circle_up") ?><br>Wertung</th>
@@ -49,6 +50,7 @@
                 <?php foreach ($spielplan->getTeamliste() as $team_id => $team) { ?>
                     <tr>
                         <td><?= $team_id ?></td>
+                        <td><?= e($team['kuerzel'] ?? '') ?></td>
                         <td><?= $team['teamname'] ?></td>
                         <td><?= $team['tblock'] ?></td>
                         <td><?= $team['wertigkeit'] ?></td>

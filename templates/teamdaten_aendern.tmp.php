@@ -111,6 +111,31 @@
     </p>
 </div>
 <form method='post' class="w3-panel w3-card">
+    <h2 class="w3-text-primary"><?= Html::icon("label", 16, 28) ?> Teamkürzel</h2>
+    <p>
+        <label for='kuerzel' class="w3-text-primary">Kürzel</label>
+        <input class='w3-input w3-border w3-border-primary'
+               type='text'
+               id='kuerzel'
+               name='kuerzel'
+               minlength="3"
+               maxlength="4"
+               pattern="[A-Za-zÄÖÜäöü0-9]{3,4}"
+               style="text-transform: uppercase; max-width: 12em"
+               value='<?= e($team->getKuerzel() ?? '') ?>'
+        >
+        <span class="w3-text-grey">
+            <i>3–4 Buchstaben oder Ziffern. Das Kürzel wird u. a. im Spielplan für die Schiri-Einteilung verwendet
+               und muss eindeutig sein.</i>
+        </span>
+    </p>
+    <p>
+        <button type="submit" name="kuerzel_aendern" class="w3-button w3-tertiary">
+            <?= Html::icon("save") ?> Kürzel speichern
+        </button>
+    </p>
+</form>
+<form method='post' class="w3-panel w3-card">
     <h2 class="w3-text-primary"><?= Html::icon("info", 16, 28) ?> Teamdetails</h2>
     <p>
         <label for='ligavertreter' class="w3-text-primary">Ligavertreter</label>

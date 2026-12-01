@@ -13,6 +13,22 @@ use Html;
 
 class TeamValidator
 {
+    /**
+     * Normalisiert ein Teamkürzel (Großbuchstaben, ohne Leerzeichen).
+     */
+    public static function normalisiereKuerzel(string $kuerzel): string
+    {
+        return mb_strtoupper(preg_replace('/\s+/u', '', $kuerzel));
+    }
+
+    /**
+     * Ein Teamkürzel besteht aus drei oder vier Buchstaben bzw. Ziffern (#253).
+     */
+    public static function isValidKuerzelFormat(string $kuerzel): bool
+    {
+        return (bool) preg_match('/^[A-ZÄÖÜ0-9]{3,4}$/u', $kuerzel);
+    }
+
     public static function hasGenugSpieler(Team $team): bool
     {
         return TeamService::getAnzahlAktiveSpieler($team) >= 5;

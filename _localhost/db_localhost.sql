@@ -23989,3 +23989,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
 -- Dump completed on 2026-08-23 22:17:49
+
+-- Migrationen nach dem Dump
+-- #253: Teams erhalten ein eindeutiges Kürzel (3–4 Zeichen)
+ALTER TABLE `teams_liga`
+    ADD COLUMN `kuerzel` VARCHAR(4) NULL DEFAULT NULL AFTER `teamname`,
+    ADD UNIQUE KEY `teams_liga_kuerzel` (`kuerzel`);

@@ -25,6 +25,10 @@ class Team
     #[ORM\Column(name: "teamname", type: "string", length: 255, nullable: false)]
     private string $name;
 
+    /** Kürzel aus 3–4 Zeichen, u. a. für die Schiri-Einteilung im Spielplan (#253) */
+    #[ORM\Column(name: "kuerzel", type: "string", length: 4, nullable: true, unique: true)]
+    private ?string $kuerzel = null;
+
     #[ORM\OneToMany(targetEntity: Turnieranmeldung::class, mappedBy: "team", cascade: ["all"], indexBy: "turnier_id")]
     private Collection $turniereListe;
 
@@ -167,6 +171,18 @@ class Team
     public function id(): ?int
     {
         return $this->id;
+    }
+
+    public function getKuerzel(): ?string
+    {
+        return $this->kuerzel;
+    }
+
+    public function setKuerzel(?string $kuerzel): self
+    {
+        $this->kuerzel = ($kuerzel === null || $kuerzel === '') ? null : $kuerzel;
+
+        return $this;
     }
 
     public function getName(int $saison = Config::SAISON): ?string

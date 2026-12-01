@@ -4,6 +4,7 @@
 use App\Team\Repository\TeamRepository;
 use App\Neuigkeit\Service\FileService;
 use App\Team\Service\TeamService;
+use App\Team\Service\TeamValidator;
 
 $team_id = (Helper::$teamcenter) ? $_SESSION['logins']['team']['id'] : (int) @$_GET['team_id'];
 $team = TeamRepository::get()->team($team_id);
@@ -46,6 +47,24 @@ if (
     TeamRepository::get()->speichern($team);
     Html::info("Trikotfarbe geändert.");
     Helper::reload($path);
+}
+
+// Teamkürzel ändern (#253, #254)
+if (isset($_POST['kuerzel_aendern'])) {
+    $kuerzel = TeamValidator::normalisiereKuerzel($_POST['kuerzel'] ?? '');
+    $vergeben = $kuerzel !== '' ? TeamRepository::get()->findByKuerzel($kuerzel) : null;
+    if ($kuerzel !== '' && !TeamValidator::isValidKuerzelFormat($kuerzel)) {
+        Html::error("Das Kürzel muss aus drei oder vier Buchstaben bzw. Ziffern bestehen.");
+    } elseif ($vergeben !== null && $vergeben->id() !== $team->id()) {
+        Html::error("Das Kürzel $kuerzel ist bereits an ein anderes Team vergeben.");
+    } elseif ($kuerzel === '' && Helper::$teamcenter) {
+        Html::error("Bitte gebt ein Kürzel an.");
+    } else {
+        $team->setKuerzel($kuerzel);
+        TeamRepository::get()->speichern($team);
+        Html::info($kuerzel === '' ? "Kürzel wurde entfernt." : "Kürzel wurde auf $kuerzel geändert.");
+        Helper::reload($path);
+    }
 }
 
 // Teamdaten ändern

@@ -56,6 +56,7 @@ include '../../templates/header.tmp.php';
             <tr class="w3-primary">
                 <th></th>
                 <th style="white-space: nowrap;"><?= Html::icon('groups')?> Teamname</th>
+                <th style="white-space: nowrap;"><?= Html::icon('label')?> Kürzel</th>
                 <th style="white-space: nowrap;"><?= Html::icon('room')?> Ort</th>
                 <th style="white-space: nowrap;"><?= Html::icon('outlined_flag')?> Verein</th>
                 <th style="white-space: nowrap;"><?= Html::icon('account_circle')?> Ligavertreter</th>
@@ -71,6 +72,7 @@ include '../../templates/header.tmp.php';
                     </td>
                     <!-- Text -->
                     <td style='white-space: nowrap;'><?= $team->getName() ?></td>
+                    <td><?= e($team->getKuerzel() ?? '') ?></td>
                     <td><?= $team->getDetails()->getPlz() ?>&nbsp;<?= $team->getDetails()->getOrt() ?></td>
                     <td><?= $team->getDetails()->getVerein() ?></td>
                     <td><?= $team->getDetails()->getLigavertreter() ?></td>

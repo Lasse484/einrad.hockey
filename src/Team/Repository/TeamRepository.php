@@ -171,6 +171,11 @@ class TeamRepository
      * @param string $name
      * @return Team|null
      */
+    public function findByKuerzel(string $kuerzel): ?Team
+    {
+        return $this->team->findOneBy(['kuerzel' => $kuerzel]);
+    }
+
     public function findByName(string $name): ?Team
     {
         return $this->team->findOneBy(['name' => $name]);

@@ -58,7 +58,7 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                     <!-- Schiris -->
                     <td class="w3-center   w3-text-primary">
                         <span class="w3-tooltip">
-                            <i><?= $spiel->getSchiriIdB() ?></i>
+                            <i><?= e($spielplan->getSchiriKuerzel($spiel->getSchiriIdB())) ?></i>
                             <span style="white-space: nowrap; position:absolute;left:0;bottom:15px"
                                   class="w3-text w3-small w3-primary w3-tag">
                                 <i class="material-icons" style="vertical-align: -30%">keyboard_arrow_down</i>
@@ -67,7 +67,7 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                         </span>
                         <br>
                         <span class="w3-tooltip">
-                            <i><?= $spiel->getSchiriIdA() ?></i>
+                            <i><?= e($spielplan->getSchiriKuerzel($spiel->getSchiriIdA())) ?></i>
                             <span style="white-space: nowrap; position:absolute;left:0;top:15px"
                                   class="w3-text w3-small w3-primary w3-tag">
                                 <i class="material-icons" style="vertical-align: -30%">keyboard_arrow_up</i>

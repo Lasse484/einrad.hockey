@@ -380,6 +380,7 @@ class TurnierService
             $spielenliste[$teamId] = [
                 'team_id' => $teamId,
                 'teamname' => $team->getName($turnier->getSaison()),
+                'kuerzel' => $team->getKuerzel(),
                 'wertigkeit' => TabelleService::getTeamWertigkeit($teamId, $turnier->getSpieltag() - 1, $turnier->getSaison()),
                 'rang' => TabelleService::getTeamRang($teamId, $turnier->getSpieltag() - 1, $turnier->getSaison()),
                 'tblock' => TabelleService::getTeamBlock($teamId, $turnier->getSpieltag() - 1),
