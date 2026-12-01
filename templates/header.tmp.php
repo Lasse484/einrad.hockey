@@ -20,9 +20,10 @@ use App\Ligaleitung\Service\LigaleitungService;
     <link rel="apple-touch-icon" sizes="180x180" href="<?= Env::BASE_URL ?>/bilder/favicon/apple-icon-180x180.png">
     <link type="text/css" rel="stylesheet" href="<?= Env::BASE_URL ?>/css/normalize.css">
     <link type="text/css" rel="stylesheet" href="<?= Env::BASE_URL ?>/css/w3.css">
-    <link type="text/css" rel="stylesheet" href="<?= Env::BASE_URL ?>/css/style.css?v=20251126">
+    <link type="text/css" rel="stylesheet" href="<?= Env::BASE_URL ?>/css/style.css?v=20261201">
     <link type="text/css" rel="stylesheet" href="<?= Env::BASE_URL ?>/css/icons/icons.css">
     <script src="<?= Env::BASE_URL ?>/javascript/script.js?v=20250212"></script>
+    <script src="<?= Env::BASE_URL ?>/javascript/datalist.js?v=20261201" defer></script>
     <title><?= e(Html::$titel) ?></title>
 </head>
 

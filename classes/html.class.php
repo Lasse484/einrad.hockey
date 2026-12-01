@@ -192,7 +192,7 @@ class Html
         $return = "<datalist id='teams'>";
         $liste = TeamRepository::get()->activeLigaTeams();
         foreach ($liste as $team) {
-            $return .= "<option value='" . $team->getName() . "'>";
+            $return .= "<option value='" . e($team->getName()) . "'>";
         }
         $return .= "</datalist>";
         return $return;

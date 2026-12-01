@@ -134,3 +134,8 @@ input[type=number] {
 
 /*Ergaenzungen*/
 .w3-padding-8{padding:8px!important}
+/* Vorschlagsliste als Ersatz für <datalist> auf Mobilgeräten (#178), siehe javascript/datalist.js */
+.ehl-datalist{position:relative}
+.ehl-datalist-liste{position:absolute;left:0;right:0;top:100%;z-index:20;margin:0;padding:0;list-style:none;max-height:16em;overflow-y:auto}
+.ehl-datalist-eintrag{padding:10px 12px;cursor:pointer;border-bottom:1px solid #eee}
+.ehl-datalist-eintrag:hover,.ehl-datalist-aktiv{background-color:#e6e6e6}

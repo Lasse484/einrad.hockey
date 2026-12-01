@@ -58,9 +58,9 @@ if ($allow_edit) {
 
     // Spielerausleihe hinzufügen
     if (isset($_POST['new_ausleihe'])) {
-        $name = $_POST['ausleihe_name'];
-        $team_ab = $_POST['ausleihe_team_ab'];
-        $team_auf = $_POST['ausleihe_team_auf'];
+        $name = trim($_POST['ausleihe_name'] ?? '');
+        $team_ab = trim($_POST['ausleihe_team_ab'] ?? '');
+        $team_auf = trim($_POST['ausleihe_team_auf'] ?? '');
         $team_id_ab = TeamRepository::get()->findByName($team_ab)?->id();
         $team_id_auf = TeamRepository::get()->findByName($team_auf)?->id();
 
@@ -97,9 +97,9 @@ if ($allow_edit) {
     // Zeitstrafe hinzufügen
     if (isset($_POST['new_zeitstrafe'])) {
         $dauer = $_POST['zeitstrafe_dauer'];
-        $name = $_POST['zeitstrafe_spieler'];
-        $team_a = $_POST['zeitstrafe_team_a'];
-        $team_b = $_POST['zeitstrafe_team_b'];
+        $name = trim($_POST['zeitstrafe_spieler'] ?? '');
+        $team_a = trim($_POST['zeitstrafe_team_a'] ?? '');
+        $team_b = trim($_POST['zeitstrafe_team_b'] ?? '');
         $bericht = $_POST['zeitstrafe_bericht'];
 
         if (!TurnierberichtValidator::validTurnierTeam($setzliste, $team_a)) {

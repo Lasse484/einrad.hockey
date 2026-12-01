@@ -9,7 +9,8 @@ Helper::ensure_no_request_logging();
 
 // Formularauswertung
 if (isset($_POST['login'])) {
-    $teamname = $_POST['teamname'] ?? '';
+    // Mobile Tastaturen hängen nach Autokorrektur oft ein Leerzeichen an (#178)
+    $teamname = trim($_POST['teamname'] ?? '');
     $passwort = $_POST['passwort'] ?? '';
 
     // Fehlermeldungen
@@ -53,10 +54,13 @@ include '../../templates/header.tmp.php'; ?>
             <i class="material-icons">group</i>
             Team:</label>
         <input class="w3-input w3-border-primary"
-               value="<?= $_POST['teamname'] ?? '' ?>"
+               value="<?= e($_POST['teamname'] ?? '') ?>"
                placeholder="Team"
                type="text"
                list="teams"
+               autocapitalize="none"
+               autocomplete="username"
+               spellcheck="false"
                id="teamname"
                name="teamname"
                required
