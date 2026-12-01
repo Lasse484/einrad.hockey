@@ -24,16 +24,38 @@ class ndbwrapper
      * @param string $password
      * @param string $database
      */
-    public function __construct(string $host, string $user, string $password, string $database)
+    public function __construct(
+        private readonly string $host,
+        private readonly string $user,
+        private readonly string $password,
+        private readonly string $database,
+    ) {
+        // Die Verbindung wird erst beim ersten Zugriff aufgebaut (Lazy Loading, #173)
+    }
+
+    /**
+     * Baut die PDO-Verbindung beim ersten Bedarf auf.
+     */
+    private function pdo(): PDO
     {
-        $dsn = "mysql:host=$host;dbname=$database;charset=utf8mb4";
-        $options = [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ];
-        $this->pdo = new PDO($dsn, $user, $password, $options);
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        if (!isset($this->pdo)) {
+            $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8mb4";
+            $options = [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ];
+            $this->pdo = new PDO($dsn, $this->user, $this->password, $options);
+        }
+        return $this->pdo;
+    }
+
+    /**
+     * Wurde die Verbindung bereits aufgebaut?
+     */
+    public function isConnected(): bool
+    {
+        return isset($this->pdo);
     }
 
     /**
@@ -50,7 +72,7 @@ class ndbwrapper
         unset($this->result, $this->stmt, $this->sql, $this->params);
 
         // Prepare
-        $this->stmt = $this->pdo->prepare($sql);
+        $this->stmt = $this->pdo()->prepare($sql);
 
         // Parameter in ein Array parsen, falls erster Parameter ein Array ist
         if (!empty($params)) {
@@ -196,7 +218,7 @@ class ndbwrapper
      */
     public function get_last_insert_id(): int
     {
-        return $this->pdo->lastInsertId();
+        return $this->pdo()->lastInsertId();
     }
 
     /**
