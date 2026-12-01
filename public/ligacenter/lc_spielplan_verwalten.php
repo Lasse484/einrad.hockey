@@ -5,6 +5,7 @@
 use App\Turnierbericht\Entity\Turnierbericht;
 use App\Turnier\Bot\LigaBot;
 use App\Turnier\Repository\TurnierRepository;
+use App\Team\Repository\TeamRepository;
 use App\Turnierbericht\Repository\TurnierberichtRepository;
 use App\Spielplan\Service\SpielplanService;
 use App\Team\Service\FreilosService;
@@ -29,6 +30,29 @@ if ($turnier === null) {
 $teamliste = TurnierService::getSpielenliste($turnier);
 $anzahl_teams = count($teamliste);
 $turnier_ergebnis = TurnierService::getErgebnisByPlatz($turnier);
+
+// Team im bestehenden Spielplan austauschen (#371)
+if (isset($_POST['team_austauschen'])) {
+    $team_alt = TeamRepository::get()->team((int) ($_POST['team_alt'] ?? 0));
+    $team_neu = TeamRepository::get()->team((int) ($_POST['team_neu'] ?? 0));
+    $im_spielplan = SpielplanService::getTeamIdsImSpielplan($turnier);
+
+    if ($team_alt === null || !in_array($team_alt->id(), $im_spielplan, true)) {
+        Html::error("Das zu ersetzende Team steht nicht im Spielplan.");
+    } elseif ($team_neu === null || !array_key_exists($team_neu->id(), $teamliste)) {
+        Html::error("Das neue Team muss vorher auf die Setzliste aufgenommen werden.");
+    } elseif (in_array($team_neu->id(), $im_spielplan, true)) {
+        Html::error("Das neue Team steht bereits im Spielplan.");
+    } else {
+        $anzahl = SpielplanService::teamAustauschen($turnier, $team_alt, $team_neu);
+        $turnier->getLogService()->addLog(
+            "Spielplan: " . $team_alt->getName() . " durch " . $team_neu->getName() . " ersetzt",
+        );
+        TurnierRepository::get()->speichern($turnier);
+        Html::info($team_alt->getName() . " wurde in $anzahl Spielen durch " . $team_neu->getName() . " ersetzt.");
+        Helper::reload(get: "?turnier_id=" . $turnier->id());
+    }
+}
 
 //Ergebnis löschen
 if (isset($_POST['ergebnis_loeschen'])) {
@@ -199,6 +223,47 @@ include '../../templates/header.tmp.php';
     </form>
 <?php } else { ?>
     <p>Bitte zuerst den manuell hochgeladenen Spielplan löschen.</p>
+<?php } // endif?>
+
+<?php if (SpielplanService::hatSpielplan($turnier->id())) { ?>
+    <?php
+    $im_spielplan = SpielplanService::getTeamIdsImSpielplan($turnier);
+    $kandidaten = array_filter($teamliste, static fn($t) => !in_array($t['team_id'], $im_spielplan, true));
+    ?>
+    <!-- Team im Spielplan austauschen (#371) -->
+    <h3 class="w3-text-primary">Team im Spielplan austauschen</h3>
+    <p class="w3-text-grey">
+        Der Spielplan bleibt unverändert, nur das Team wird ersetzt (Spiele, Schiri-Einteilungen und eingetragene Tore).
+        Das neue Team muss vorher auf die Setzliste aufgenommen werden.
+    </p>
+    <?php if (empty($kandidaten)) { ?>
+        <p class="w3-text-grey"><i>Es steht kein weiteres Team auf der Setzliste, das eingesetzt werden könnte.</i></p>
+    <?php } else { ?>
+        <form method="post" class="w3-row-padding" style="margin: 0 -16px;">
+            <div class="w3-half">
+                <label for="team_alt">Team im Spielplan</label>
+                <select required id="team_alt" name="team_alt" class="w3-select w3-border w3-border-primary">
+                    <option value="" disabled selected>--</option>
+                    <?php foreach ($im_spielplan as $team_id) { ?>
+                        <option value="<?= $team_id ?>"><?= e(TeamRepository::get()->team($team_id)?->getName($turnier->getSaison())) ?></option>
+                    <?php } // end foreach?>
+                </select>
+            </div>
+            <div class="w3-half">
+                <label for="team_neu">ersetzen durch</label>
+                <select required id="team_neu" name="team_neu" class="w3-select w3-border w3-border-primary">
+                    <option value="" disabled selected>--</option>
+                    <?php foreach ($kandidaten as $team) { ?>
+                        <option value="<?= $team['team_id'] ?>"><?= e($team['teamname']) ?></option>
+                    <?php } // end foreach?>
+                </select>
+            </div>
+            <p class="w3-col">
+                <input type="submit" name="team_austauschen" value="Team austauschen" class="w3-button w3-tertiary"
+                       onclick="return confirm('Soll das Team im Spielplan wirklich ausgetauscht werden?')">
+            </p>
+        </form>
+    <?php } // endif?>
 <?php } // endif?>
 
     <!-- Manuellen Spielplan hochladen -->

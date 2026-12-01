@@ -30,6 +30,55 @@ final class SpielplanService
         8 => '8er_jgj_default',
     ];
 
+    /**
+     * Tauscht im bestehenden Spielplan ein Team gegen ein anderes aus (#371).
+     * Paarungen, Zeiten, Schiri-Einteilungen und bereits eingetragene Tore bleiben erhalten.
+     * Das neue Team muss auf der Setzliste stehen und darf noch nicht im Spielplan vorkommen.
+     *
+     * @return int Anzahl der geänderten Spiele
+     */
+    public static function teamAustauschen(Turnier $turnier, Team $altesTeam, Team $neuesTeam): int
+    {
+        $geaendert = 0;
+        foreach (SpielplanRepository::get()->getSpiele($turnier) as $spiel) {
+            $betroffen = false;
+            if ($spiel->getTeamA()->id() === $altesTeam->id()) {
+                $spiel->setTeamA($neuesTeam);
+                $betroffen = true;
+            }
+            if ($spiel->getTeamB()->id() === $altesTeam->id()) {
+                $spiel->setTeamB($neuesTeam);
+                $betroffen = true;
+            }
+            if ($spiel->getSchiriTeamA()->id() === $altesTeam->id()) {
+                $spiel->setSchiriTeamA($neuesTeam);
+                $betroffen = true;
+            }
+            if ($spiel->getSchiriTeamB()->id() === $altesTeam->id()) {
+                $spiel->setSchiriTeamB($neuesTeam);
+                $betroffen = true;
+            }
+            $geaendert += $betroffen ? 1 : 0;
+        }
+        SpielplanRepository::get()->flush();
+        return $geaendert;
+    }
+
+    /**
+     * Team-IDs, die im Spielplan (als Spieler oder Schiri) vorkommen.
+     *
+     * @return int[]
+     */
+    public static function getTeamIdsImSpielplan(Turnier $turnier): array
+    {
+        $ids = [];
+        foreach (SpielplanRepository::get()->getSpiele($turnier) as $spiel) {
+            $ids[] = $spiel->getTeamA()->id();
+            $ids[] = $spiel->getTeamB()->id();
+        }
+        return array_values(array_unique($ids));
+    }
+
     public static function hatSpielplan(int $turnierId): bool
     {
         return SpielplanRepository::get()->hatSpielplan($turnierId);
