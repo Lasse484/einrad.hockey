@@ -199,11 +199,12 @@ class TurnierSnippets
     {
         $warteliste = TurnierService::getWarteliste($turnier);
         $setzliste = TurnierService::getSetzListe($turnier);
-        $ausrichter = $turnier->getAusrichter()->getName();
+        $saison = $turnier->getSaison();
+        $ausrichterId = $turnier->getAusrichter()->id();
 
         $freilose = [];
         foreach ($turnier->getGesetzteFreilose() as $freilos) {
-            $freilose[] = $freilos->getTeam()->getName();
+            $freilose[] = $freilos->getTeam()->id();
         }
 
         $html = '<p class="w3-text-grey w3-border-bottom w3-border-grey">Setzliste</p>';
@@ -211,17 +212,17 @@ class TurnierSnippets
         if (TurnierService::getAnzahlGesetzteTeams($turnier) > 0) {
             $html .= '<i>';
             foreach ($setzliste as $anmeldung) {
-                $teamname = e($anmeldung->getTeam()->getName());
+                $teamname = e($anmeldung->getTeam()->getName($saison));
                 $block = BlockService::toString($anmeldung->getTeam());
                 if ($anmeldung->getTeam()->id() === ($_SESSION['logins']['team']['id'] ?? 0)) {
                     $html .= "<span class='w3-text-green'><b>$teamname</b></span>";
                 } else {
                     $html .= $teamname;
                 }
-                if ($teamname === $ausrichter) {
+                if ($anmeldung->getTeam()->id() === $ausrichterId) {
                     $html .= ' (Ausrichter)';
                 }
-                if (in_array($teamname, $freilose, true)) {
+                if (in_array($anmeldung->getTeam()->id(), $freilose, true)) {
                     $html .= ' (Freilos)';
                 }
                 $html .= ' <span class="w3-text-primary">' . $block . '</span>';
@@ -239,14 +240,14 @@ class TurnierSnippets
             $html .= '<i>';
             foreach ($warteliste as $anmeldung) {
                 $warteplatz = ($turnier->isSetzPhase()) ? $anmeldung->getPositionWarteliste() . ". " : "";
-                $teamname = e($anmeldung->getTeam()->getName());
+                $teamname = e($anmeldung->getTeam()->getName($saison));
                 $block = BlockService::toString($anmeldung->getTeam());
                 if ($anmeldung->getTeam()->id() === ($_SESSION['logins']['team']['id'] ?? 0)) {
                     $html .= "<span class='w3-text-yellow'><b>" . $warteplatz . " " . $teamname . "</b></span>";
                 } else {
                     $html .= $warteplatz . " " . $teamname;
                 }
-                if ($teamname === $ausrichter) {
+                if ($anmeldung->getTeam()->id() === $ausrichterId) {
                     $html .= ' (Ausrichter)';
                 }
                 $html .= ' <span class="w3-text-primary">' . $block . '</span>';
