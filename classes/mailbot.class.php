@@ -58,6 +58,58 @@ class MailBot
     }
 
     /**
+     * Versendet dieselbe Mail einzeln an jede Adresse über eine SMTP-Verbindung (#333).
+     * Ein Fehler bei einer Adresse bricht den Versand an die übrigen nicht ab.
+     * Kontrollkopien (BCC) werden nur einmal mitgeschickt.
+     *
+     * @param string[] $emails Empfänger
+     * @param string[] $kontrollkopien BCC-Empfänger für eine einzige Kontrollkopie
+     * @return string[] Adressen, an die nicht versendet werden konnte
+     */
+    public static function send_mail_einzeln(
+        \PHPMailer\PHPMailer\PHPMailer $mailer,
+        array $emails,
+        array $kontrollkopien = [],
+    ): array {
+        $fehlgeschlagen = [];
+        $mailer->SMTPKeepAlive = true;
+        if (Env::DEBUGMODUS) {
+            // Ausführliches SMTP-Protokoll ins Mail-Log schreiben
+            $mailer->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+            $mailer->Debugoutput = static fn(string $str) => Helper::log(Config::LOG_EMAILS, 'SMTP: ' . trim($str));
+        }
+
+        $erste = true;
+        foreach (array_unique($emails) as $email) {
+            $mailer->clearAddresses();
+            $mailer->clearBCCs();
+            try {
+                $mailer->addAddress($email);
+                if ($erste) {
+                    foreach ($kontrollkopien as $kopie) {
+                        $mailer->addBCC($kopie);
+                    }
+                }
+                $ok = self::send_mail($mailer);
+            } catch (\PHPMailer\PHPMailer\Exception $e) {
+                $ok = false;
+                Helper::log(Config::LOG_EMAILS, "Fehler an $email: " . $e->getMessage());
+            }
+            if ($ok) {
+                $erste = false;
+            } else {
+                $fehlgeschlagen[] = $email;
+                Helper::log(Config::LOG_EMAILS, "Fehler an $email: " . $mailer->ErrorInfo);
+                // Nach einem Fehler die SMTP-Verbindung neu aufbauen
+                $mailer->smtpClose();
+            }
+        }
+        $mailer->smtpClose();
+
+        return $fehlgeschlagen;
+    }
+
+    /**
      * Der Mailbot nimmt Emails aus der Datenbank und versendet diese
      *
      */

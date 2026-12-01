@@ -97,18 +97,16 @@ if (empty($_SESSION[$list_id ?? '']['emails'])): ?>
             <?php endif; ?>
             <p>
                 <label class="" for="betreff"><b><i class="material-icons">label_outline</i> Betreff</b></label>
-                <input class="w3-input w3-border w3-border-primary" type="text" id="betreff" name="betreff" value="<?=$_POST['betreff'] ?? ''?>" required>
+                <input class="w3-input w3-border w3-border-primary" type="text" id="betreff" name="betreff" value="<?=e($_POST['betreff'] ?? '')?>" required>
             </p>
             <p>
                 <label class="" for="text"><b><i class="material-icons">subject</i> Text</b></label>
-                <textarea class="w3-input w3-border w3-border-primary" rows="10" type="text" id="text" name="text" required><?=stripcslashes($_POST['text'] ?? $signatur ?? '')?></textarea>
+                <textarea class="w3-input w3-border w3-border-primary" rows="10" type="text" id="text" name="text" required><?=e(stripcslashes($_POST['text'] ?? $signatur ?? ''))?></textarea>
             </p>
             <?php if (Helper::$teamcenter): ?>
                 <p class="w3-text-green">Es wird ebenfalls eine Email an dein Team gesendet, falls ihr nicht schon auf der Empfängerliste steht.</p>
             <?php endif; ?>
-            <?php if ($anzahl_emails > $grenze_bcc): ?>
-                <p class="w3-text-green">Hinweis: Da mehr als <?=$grenze_bcc?> Email-Adressen angeschrieben werden, werden alle im BCC angeschrieben. 
-            <?php endif; ?>
+            <p class="w3-text-green">Hinweis: Jede Adresse erhält eine eigene E-Mail. Die Empfänger sehen die anderen Adressen nicht.</p>
             <p>
                 <input type="submit" class="w3-secondary w3-round w3-ripple w3-button" name="send_mail" value="Senden">
             </p>

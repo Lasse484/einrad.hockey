@@ -6,8 +6,6 @@ use App\Turnier\Repository\TurnierRepository;
 use App\Ligaleitung\Service\LigaleitungService;
 use App\Tabelle\Service\TabelleService;
 
-// BCC Grenze
-$grenze_bcc = Config::BCC_GRENZE;
 
 // Für die Turnierauswahl
 $turniere = TurnierRepository::get()->getAlleTurniere();
@@ -110,33 +108,22 @@ if (isset($_POST['send_mail'], $_SESSION[$list_id])) {
 
     if (!$error) {
         $mailer = MailBot::start_mailer();
+        $kontrollkopien = [];
         if (Helper::$ligacenter) {
             $mailer->setFrom(Env::LAMAIL, 'Ligaausschuss');
-            $mailer->addBCC(Env::LAMAIL_ANTWORT);
+            $kontrollkopien[] = Env::LAMAIL_ANTWORT;
         } elseif (Helper::$team_social_media) {
             $mailer->setFrom(Env::LAMAIL, 'Öffentlichkeitsausschuss');
-            $mailer->addBCC(Env::OEFFIMAIL);
+            $kontrollkopien[] = Env::OEFFIMAIL;
         } elseif (Helper::$teamcenter) {
             $akt_kontakt = new Kontakt($_SESSION['logins']['team']['id']); //Absender Mails bekommen
             $absender = $akt_kontakt->get_emails();
             foreach ($absender as $email) {
                 $mailer->AddReplyTo($email, $_SESSION['logins']['team']['name']); //Antwort an den Absender
                 if (!in_array($email, $emails)) {
-                    $mailer->addBCC($email); //Als Kontroll-Email an den Absender
+                    $kontrollkopien[] = $email; //Als Kontroll-Email an den Absender
                 }
                 $mailer->setFrom("noreply@einrad.hockey", $_SESSION['logins']['team']['name']);
-            }
-        }
-
-        // BCC oder Adressat?
-        // Überprüfung, wann BCC angeschrieben werden muss
-        if (count($emails) > Config::BCC_GRENZE) {
-            foreach ($emails as $email) {
-                $mailer->addBCC($email);
-            }
-        } else {
-            foreach ($emails as $email) {
-                $mailer->addAddress($email);
             }
         }
 
@@ -146,9 +133,20 @@ if (isset($_POST['send_mail'], $_SESSION[$list_id])) {
 
 
         Helper::log(Config::LOG_EMAILS, "Betreff: $betreff" . " an " . implode(',', $emails));
-        // Email-versenden
-        if (MailBot::send_mail($mailer)) {
+        // E-Mail einzeln an jede Adresse versenden (#333), damit eine fehlerhafte Adresse nicht den
+        // gesamten Versand verhindert
+        $fehlgeschlagen = MailBot::send_mail_einzeln($mailer, $emails, $kontrollkopien);
+        if (empty($fehlgeschlagen)) {
             Html::info("Die E-Mail wurde versandt.");
+            unset($_SESSION[$list_id]);
+            header('Location: ' . db::escape($_SERVER['PHP_SELF']));
+            die();
+        }
+
+        if (count($fehlgeschlagen) < count(array_unique($emails))) {
+            Html::notice(
+                "Die E-Mail wurde versandt, konnte aber nicht zugestellt werden an: " . implode(', ', $fehlgeschlagen),
+            );
             unset($_SESSION[$list_id]);
             header('Location: ' . db::escape($_SERVER['PHP_SELF']));
             die();
