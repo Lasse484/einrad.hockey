@@ -14,6 +14,28 @@ use Env;
 class FristenService
 {
     /**
+     * Beginn des Spieltags eines Turniers: der Mittwoch vor dem Wochenende (#374).
+     * Turniere am Montag/Dienstag gehören zum Spieltag des vorherigen Wochenendes.
+     *
+     * Δ = (Wochentag − Mittwoch + 7) mod 7 Tage zurück.
+     */
+    public static function spieltagBeginn(Turnier $turnier): DateTimeImmutable
+    {
+        $datum = DateTimeImmutable::createFromMutable($turnier->getDatum())->setTime(0, 0);
+        $delta = ((int) $datum->format('N') - 3 + 7) % 7;
+        return $datum->modify("-$delta days");
+    }
+
+    /**
+     * Ab diesem Zeitpunkt erstellt der Cronjob den Spielplan: der Dienstag acht Tage vor Spieltagsbeginn.
+     * Entspricht der früheren Regel "höchstens noch ein Dienstag bis zum Turnier".
+     */
+    public static function spielplanErstellung(Turnier $turnier): DateTimeImmutable
+    {
+        return self::spieltagBeginn($turnier)->modify('-8 days');
+    }
+
+    /**
      * Losung / Übergang von der Warte- in die Setzphase.
      */
     public static function losung(Turnier $turnier): DateTimeImmutable

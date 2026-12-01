@@ -4,6 +4,7 @@ use App\Spielplan\Service\SpielplanService;
 use App\Turnier\Mail\TurnierMails;
 use App\Turnier\Repository\TurnierRepository;
 use App\Turnier\Service\TurnierService;
+use App\Turnier\Service\FristenService;
 use App\Turnierbericht\Entity\Turnierbericht;
 use App\Turnierbericht\Repository\TurnierberichtRepository;
 
@@ -17,30 +18,9 @@ $_SESSION['logins']['cronjob'] = 'Cronjob';
 $turniere = TurnierRepository::get()->getSetzphaseTurniere();
 
 foreach ($turniere as $turnier) {
-    $datum_turnier = $turnier->getDatum()->getTimestamp();
-    $aktuelles_datum = time();
     $absage_grund = "";
-    $erstellen = true;
-
-    # Sollte heute Dienstag sein, dann schieben das Datum einmal nach vorne
-    if (date("N", $aktuelles_datum) == 2) {
-        $aktuelles_datum = strtotime("+1 day", $aktuelles_datum);
-    }
-
-    # Prüfe, ob noch zwei Dienstage zwischen dem Turnier und dem Ausgangstag liegen
-    $dienstag_counter = 0;
-    while ($aktuelles_datum < $datum_turnier) {
-        # Dienstag = 2. Wochentag
-        if (date("N", $aktuelles_datum) == 2) {
-            $dienstag_counter++;
-
-            if ($dienstag_counter > 1) {
-                $erstellen = false;
-                break;
-            }
-        }
-        $aktuelles_datum = strtotime("+1 day", $aktuelles_datum);
-    }
+    # Spielplan ab dem Dienstag acht Tage vor Spieltagsbeginn (Mittwoch) erstellen (#374)
+    $erstellen = FristenService::spielplanErstellung($turnier) <= new DateTimeImmutable();
 
     if ($erstellen) {
         Html::info("Handling Turnier " . $turnier->id());
