@@ -1,6 +1,7 @@
 <?php
 
 use App\Turnier\Bot\LigaBot;
+use App\Turnier\Service\FristenService;
 use App\Turnier\Repository\TurnierRepository;
 use App\Turnierbericht\Repository\TurnierberichtRepository;
 use App\Spielplan\Service\SpielplanService;
@@ -27,11 +28,7 @@ if (!Helper::$ligacenter) { // Ligacenter darf alles.
     }
 
     // Wird das Turnierergebnis rechtzeitig eingetragen?
-    $N = (int) $turnier->getDatum()->format("N"); // Numerischer Wochentag.
-    $delta = (8 - $N) * 24 * 60 * 60 + 18 * 60 * 60; // Die Zeit bis zum nächsten Montag 18:00 Uhr von 0:00 Uhr aus gesehen.
-    $abgabe = $turnier->getDatum()->getTimestamp() + $delta;
-
-    if ($abgabe < time()) {
+    if (FristenService::ergebnisEintragung($turnier) < new DateTimeImmutable()) {
         Html::error("Bitte wende dich an den Ligaausschuss um Ergebnisse nachträglich zu verändern.");
         Helper::reload("/liga/spielplan.php", '?turnier_id=' . $turnier_id);
     }
