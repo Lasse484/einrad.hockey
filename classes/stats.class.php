@@ -305,6 +305,70 @@ class Stats
     }
 
     /**
+     * Luftlinie zwischen zwei Koordinaten in Kilometern (Haversine-Formel, #151).
+     */
+    public static function haversine_km(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $erdradius = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+        return 2 * $erdradius * asin(min(1.0, sqrt($a)));
+    }
+
+    /**
+     * Gefahrene Kilometer pro Team (Luftlinie Hin- und Rückweg zwischen den PLZ von Team und Turnier, #151)
+     *
+     * @return array<int, array{teamname: string, km: int, turniere: int, platz: int}>
+     */
+    public static function get_km_team(int $saison = Config::SAISON, int $limit = 999): array
+    {
+        $sql = "
+            SELECT teams_liga.teamname, plz_team.LAT AS lat_team, plz_team.Lon AS lon_team,
+                   plz_turnier.LAT AS lat_turnier, plz_turnier.Lon AS lon_turnier
+            FROM turniere_liste
+            INNER JOIN turniere_liga ON turniere_liste.turnier_id = turniere_liga.turnier_id
+            INNER JOIN turniere_details ON turniere_details.turnier_id = turniere_liga.turnier_id
+            INNER JOIN teams_liga ON teams_liga.team_id = turniere_liste.team_id
+            INNER JOIN teams_details ON teams_details.team_id = teams_liga.team_id
+            INNER JOIN plz AS plz_team ON plz_team.PLZ = teams_details.plz
+            INNER JOIN plz AS plz_turnier ON plz_turnier.PLZ = turniere_details.plz
+            WHERE turniere_liga.saison = ?
+            AND turniere_liga.phase = 'ergebnis'
+            AND turniere_liga.canceled = 0
+            AND turniere_liste.liste = 'setzliste'
+            AND teams_liga.aktiv = 'Ja'
+            AND teams_liga.ligateam = 'Ja'
+        ";
+        $fahrten = db::$db->query($sql, $saison)->esc()->fetch();
+
+        $teams = [];
+        foreach ($fahrten as $fahrt) {
+            $name = $fahrt['teamname'];
+            $teams[$name] ??= ['teamname' => $name, 'km' => 0.0, 'turniere' => 0];
+            $teams[$name]['km'] += 2 * self::haversine_km(
+                (float) $fahrt['lat_team'],
+                (float) $fahrt['lon_team'],
+                (float) $fahrt['lat_turnier'],
+                (float) $fahrt['lon_turnier'],
+            );
+            $teams[$name]['turniere']++;
+        }
+
+        usort($teams, static fn($a, $b) => $b['km'] <=> $a['km']);
+        $teams = array_slice($teams, 0, $limit);
+
+        $vorher_km = null;
+        foreach ($teams as $i => $team) {
+            $teams[$i]['km'] = (int) round($team['km']);
+            $teams[$i]['platz'] = ($teams[$i]['km'] === $vorher_km) ? $teams[$i - 1]['platz'] : $i + 1;
+            $vorher_km = $teams[$i]['km'];
+        }
+
+        return $teams;
+    }
+
+    /**
      * Erfolgreiche Turniere nach Ort
      *
      * @param int $saison

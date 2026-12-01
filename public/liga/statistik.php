@@ -10,6 +10,8 @@ $max_turniere = Stats::get_turniere_team();
 $max_gew = Stats::get_gew_spiele_team();
 $max_ausrichter = Stats::get_max_ausrichter();
 $max_turnierorte = Stats::get_max_turnierorte();
+$max_km = Stats::get_km_team();
+$km_gesamt = array_sum(array_column($max_km, 'km'));
 
 $gespielte_turniere = TurnierRepository::get()->getErgebnisTurniere()
     ->filter(static fn($turnier) => in_array($turnier->getArt(), ['I', 'II', 'III', 'final']))
@@ -159,6 +161,34 @@ include Env::BASE_PATH . '/templates/header.tmp.php'; ?>
                         <td class="w3-right-align"><?= $ort['platz'] ?></td>
                         <td><?= $ort['ort'] ?></td>
                         <td class="w3-right-align"><?= $ort['anzahl'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </table>
+        </div>
+    </div>
+
+    <div class="w3-col l6">
+        <h3 class="w3-text-secondary">Gefahrene Kilometer</h3>
+        <p class="w3-border-top w3-border-grey w3-text-grey">
+            <span>Luftlinie zwischen Team- und Turnier-PLZ, Hin- und Rückweg. Insgesamt
+                <?= number_format($km_gesamt, 0, ',', '.') ?>&nbsp;km</span>
+        </p>
+        <div class="w3-responsive w3-card">
+            <table class="w3-table w3-striped">
+                <thead class="w3-primary">
+                    <tr>
+                        <th class="w3-right-align"><b>#</b></th>
+                        <th><b>Team</b></th>
+                        <th class="w3-right-align"><b>Turniere</b></th>
+                        <th class="w3-right-align"><b>km</b></th>
+                    </tr>
+                </thead>
+                <?php foreach (array_slice($max_km, 0, 10) as $team) : ?>
+                    <tr>
+                        <td class="w3-right-align"><?= $team['platz'] ?></td>
+                        <td><?= $team['teamname'] ?></td>
+                        <td class="w3-right-align"><?= $team['turniere'] ?></td>
+                        <td class="w3-right-align"><?= number_format($team['km'], 0, ',', '.') ?></td>
                     </tr>
                 <?php endforeach; ?>
             </table>
