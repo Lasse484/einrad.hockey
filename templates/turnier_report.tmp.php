@@ -138,8 +138,25 @@ use App\Turnier\Service\TurnierSnippets;
                     <input required
                         class="w3-input w3-border w3-border-primary"
                         type="text"
+                        placeholder="Name eingeben"
+                        list="ausleihe_spielerliste"
                         name="ausleihe_name"
-                        id="ausleihe_name">
+                        id="ausleihe_name"
+                        onchange="ausleiheTeamUebernehmen(this.value)">
+                    <datalist id="ausleihe_spielerliste">
+                        <?php foreach ($ausleihe_spieler_optionen ?? [] as $option): ?>
+                            <option value="<?= e($option) ?>">
+                        <?php endforeach; ?>
+                    </datalist>
+                    <span class="w3-small w3-text-grey">Nur Spieler:innen aus den Kadern der Ligateams. Das abgebende Team wird automatisch übernommen.</span>
+                    <script>
+                        function ausleiheTeamUebernehmen(wert) {
+                            const teile = wert.split(' | ');
+                            if (teile.length === 2) {
+                                document.getElementById('ausleihe_team_ab').value = teile[1];
+                            }
+                        }
+                    </script>
                 </p>
                 <p>
                     <label for="ausleihe_team_auf">Aufnehmendes Team</label>

@@ -11,6 +11,7 @@ use App\Turnierbericht\Service\TurnierberichtPermission;
 use App\Turnierbericht\Repository\SpielerausleiheRepository;
 use App\Turnierbericht\Repository\ZeitstrafeRepository;
 use App\Turnierbericht\Service\TurnierberichtValidator;
+use App\Turnierbericht\Service\SpielerausleiheService;
 
 $turnier_id = (int) @$_GET['turnier_id'];
 $turnier = TurnierRepository::get()->turnier($turnier_id);
@@ -46,6 +47,8 @@ $spieler_zeitstrafen = $turnier->getZeitstrafen();
 
 $allow_edit = TurnierberichtPermission::canEdit($turnier_bericht);
 if ($allow_edit) {
+    // Auswahl für die Spielerausleihe: nur Spieler aus den Kadern der Ligateams (#422)
+    $ausleihe_spieler_optionen = SpielerausleiheService::spielerOptionen(TeamRepository::get()->activeLigaTeams());
 
     // Spielerausleihe löschen
     foreach ($spieler_ausleihen as $ausleihe_id => $ausleihe) {
@@ -58,13 +61,13 @@ if ($allow_edit) {
 
     // Spielerausleihe hinzufügen
     if (isset($_POST['new_ausleihe'])) {
-        $name = trim($_POST['ausleihe_name'] ?? '');
-        $team_ab = trim($_POST['ausleihe_team_ab'] ?? '');
+        // Auswahl im Format "Vorname N. | Teamname" (#422)
+        [$name, $team_aus_auswahl] = SpielerausleiheService::parseSpielerOption(trim($_POST['ausleihe_name'] ?? ''));
+        $team_ab = trim($_POST['ausleihe_team_ab'] ?? '') ?: (string) $team_aus_auswahl;
         $team_auf = trim($_POST['ausleihe_team_auf'] ?? '');
-        $team_id_ab = TeamRepository::get()->findByName($team_ab)?->id();
-        $team_id_auf = TeamRepository::get()->findByName($team_auf)?->id();
 
-        if (!TurnierberichtValidator::validTeam($team_auf)) {
+        // Aufnehmen kann jedes Team der Setzliste, auch Nichtligateams
+        if (!TurnierberichtValidator::validTurnierTeam($setzliste, $team_auf)) {
             Html::error("Das aufnehmende Team wurde nicht gefunden.");
             Helper::reload(get: "?turnier_id=" . $turnier->id());
         }
@@ -72,6 +75,24 @@ if ($allow_edit) {
         if (!TurnierberichtValidator::validTeam($team_ab)) {
             Html::error("Das abgebende Team wurde nicht gefunden.");
             Helper::reload(get: "?turnier_id=" . $turnier->id());
+        }
+
+        $ausleihe_fehler = SpielerausleiheService::pruefe(
+            $turnier,
+            TeamRepository::get()->findByName($team_auf),
+            TeamRepository::get()->findByName($team_ab),
+            $name,
+        );
+        if (!empty($ausleihe_fehler)) {
+            if (Helper::$ligacenter) {
+                // Der LA kann Ausleihen trotzdem dokumentieren (z. B. für eine nachträgliche Verwarnung)
+                Html::notice("Achtung, diese Ausleihe verstößt gegen den Ligamodus: " . implode(' ', $ausleihe_fehler));
+            } else {
+                foreach ($ausleihe_fehler as $fehler) {
+                    Html::error($fehler);
+                }
+                Helper::reload(get: "?turnier_id=" . $turnier->id());
+            }
         }
 
         $ausleihe = new Spielerausleihe($turnier);
