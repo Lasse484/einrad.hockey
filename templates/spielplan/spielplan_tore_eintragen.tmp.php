@@ -38,6 +38,10 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                     Spiele
                 </th>
                 <th>
+                    <i class="material-icons">timelapse</i>
+                    <br>Halbzeit <span class="w3-small">(optional)</span>
+                </th>
+                <th>
                     <i class="material-icons">sports_baseball</i>
                     <br>Tore
                 </th>
@@ -80,6 +84,23 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                         <span><?= $spiel->getTeamnameA() ?></span>
                         <br>
                         <span><?= $spiel->getTeamnameB() ?></span>
+                    </td>
+                    <!-- Halbzeitstand (optional, #152) -->
+                    <td class="w3-center">
+                        <?php foreach (['a' => $spiel->getHalbzeitA(), 'b' => $spiel->getHalbzeitB()] as $seite => $wert) { ?>
+                            <input id="halbzeit_<?= $seite ?>[<?= $spiel_id ?>]"
+                                   name="halbzeit_<?= $seite ?>[<?= $spiel_id ?>]"
+                                   value='<?= $wert ?>'
+                                   aria-label="Halbzeitstand Team <?= strtoupper($seite) ?>"
+                                   class='w3-input w3-border w3-round w3-center w3-text-grey'
+                                   style='padding: 2px; width: 50px; display: inline-block;'
+                                   type='number'
+                                   autocomplete='off'
+                                   min='0'
+                                   step='1'
+                            >
+                            <?php if ($seite === 'a') { ?><br><?php } ?>
+                        <?php } // end foreach?>
                     </td>
                     <!-- Tore Mobil -->
                     <td class="w3-center">
@@ -148,7 +169,7 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                             <i><?= $spielplan->getPause($spiel_id) ?>&nbsp; min Pause</i>
                             <i class="material-icons">schedule</i>
                         </td>
-                        <td colspan="2"></td>
+                        <td colspan="3"></td>
                     </tr>
                 <?php }// endif pause?>
             <?php }// end foreach spiele?>

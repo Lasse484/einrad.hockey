@@ -23995,3 +23995,7 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 ALTER TABLE `teams_liga`
     ADD COLUMN `kuerzel` VARCHAR(4) NULL DEFAULT NULL AFTER `teamname`,
     ADD UNIQUE KEY `teams_liga_kuerzel` (`kuerzel`);
+-- #152: Optionaler Halbzeitstand je Spiel
+ALTER TABLE `spiele`
+    ADD COLUMN `halbzeit_a` INT(11) NULL DEFAULT NULL AFTER `tore_b`,
+    ADD COLUMN `halbzeit_b` INT(11) NULL DEFAULT NULL AFTER `halbzeit_a`;

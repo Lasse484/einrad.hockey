@@ -156,6 +156,9 @@ $schiri_name = static fn(int $team_id): ?string => ($spielplan->getPlatzierungst
                             </td>
                         </tr>
                     </table>
+                    <?php if ($spiel->getHalbzeitstand() !== '') { ?>
+                        <span class="w3-small w3-text-grey w3-hide-small">(HZ <?= $spiel->getHalbzeitstand() ?>)</span>
+                    <?php } // endif?>
                     <!-- Tore Mobil -->
                     <span class="w3-center w3-hide-large w3-hide-medium">
                         <span class="pdf-hide">

@@ -163,13 +163,16 @@ final class SpielplanService
         ?int $toreB,
         ?int $penaltyA,
         ?int $penaltyB,
+        ?int $halbzeitA = null,
+        ?int $halbzeitB = null,
     ): void {
         $spiel = SpielplanRepository::get()->getSpiel($turnier, $spielId);
         if ($spiel === null) {
             return;
         }
 
-        $spiel->setToreA($toreA)->setToreB($toreB)->setPenaltyA($penaltyA)->setPenaltyB($penaltyB);
+        $spiel->setToreA($toreA)->setToreB($toreB)->setPenaltyA($penaltyA)->setPenaltyB($penaltyB)
+            ->setHalbzeitA($halbzeitA)->setHalbzeitB($halbzeitB);
         SpielplanRepository::get()->flush();
     }
 

@@ -49,6 +49,12 @@ class Spiel
     #[ORM\Column(name: "tore_b", type: "integer", nullable: true)]
     private ?int $toreB;
 
+    #[ORM\Column(name: "halbzeit_a", type: "integer", nullable: true)]
+    private ?int $halbzeitA = null;
+
+    #[ORM\Column(name: "halbzeit_b", type: "integer", nullable: true)]
+    private ?int $halbzeitB = null;
+
     #[ORM\Column(name: "penalty_a", type: "integer", nullable: true)]
     private ?int $penaltyA;
 
@@ -140,6 +146,28 @@ class Spiel
     public function setToreB(?int $toreB): self
     {
         $this->toreB = $toreB;
+        return $this;
+    }
+
+    public function getHalbzeitA(): ?int
+    {
+        return $this->halbzeitA;
+    }
+
+    public function setHalbzeitA(?int $halbzeitA): self
+    {
+        $this->halbzeitA = $halbzeitA;
+        return $this;
+    }
+
+    public function getHalbzeitB(): ?int
+    {
+        return $this->halbzeitB;
+    }
+
+    public function setHalbzeitB(?int $halbzeitB): self
+    {
+        $this->halbzeitB = $halbzeitB;
         return $this;
     }
 

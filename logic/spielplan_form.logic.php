@@ -45,6 +45,8 @@ if (isset($_POST["tore_speichern"])) {
             && (string) $spiel->getToreB() === ($_POST["tore_b"][$spiel_id] ?? '')
             && (string) $spiel->getPenaltyA() === ($_POST["penalty_a"][$spiel_id] ?? '')
             && (string) $spiel->getPenaltyB() === ($_POST["penalty_b"][$spiel_id] ?? '')
+            && (string) $spiel->getHalbzeitA() === ($_POST["halbzeit_a"][$spiel_id] ?? '')
+            && (string) $spiel->getHalbzeitB() === ($_POST["halbzeit_b"][$spiel_id] ?? '')
         ) {
             continue;
         }
@@ -55,7 +57,18 @@ if (isset($_POST["tore_speichern"])) {
             $to_int($_POST["tore_b"][$spiel_id] ?? ''),
             $to_int($_POST["penalty_a"][$spiel_id] ?? ''),
             $to_int($_POST["penalty_b"][$spiel_id] ?? ''),
+            $to_int($_POST["halbzeit_a"][$spiel_id] ?? ''),
+            $to_int($_POST["halbzeit_b"][$spiel_id] ?? ''),
         );
+        // Plausibilität des optionalen Halbzeitstands (#152)
+        foreach (['a', 'b'] as $seite) {
+            $hz = $to_int($_POST["halbzeit_$seite"][$spiel_id] ?? '');
+            $end = $to_int($_POST["tore_$seite"][$spiel_id] ?? '');
+            if ($hz !== null && $end !== null && $hz > $end) {
+                Html::notice("Spiel $spiel_id: Der Halbzeitstand ist höher als der Endstand. Bitte prüfen.");
+                break;
+            }
+        }
         $letztes_spiel_id = $spiel_id;
         Discord::tickerUpdate([
             'teamname_a' => $spiel->getTeamnameA(),

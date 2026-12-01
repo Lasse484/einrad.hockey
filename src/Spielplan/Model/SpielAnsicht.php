@@ -82,6 +82,27 @@ final class SpielAnsicht
         return $this->spiel->getToreB();
     }
 
+    public function getHalbzeitA(): ?int
+    {
+        return $this->spiel->getHalbzeitA();
+    }
+
+    public function getHalbzeitB(): ?int
+    {
+        return $this->spiel->getHalbzeitB();
+    }
+
+    /**
+     * Halbzeitstand als "1:0", leer wenn nicht erfasst (#152).
+     */
+    public function getHalbzeitstand(): string
+    {
+        if ($this->getHalbzeitA() === null || $this->getHalbzeitB() === null) {
+            return '';
+        }
+        return $this->getHalbzeitA() . ':' . $this->getHalbzeitB();
+    }
+
     public function getPenaltyA(): ?int
     {
         return $this->spiel->getPenaltyA();
