@@ -104,9 +104,11 @@ class TurnierService
 
         # Findet das Turnier am Mittwoch oder später statt, wird es dem nächsten Wochenende zugeordnet
         # Mi == 3 -> hochrechnen auf nächsten Samstag also +(6-3) Tage
+        # So == 7 -> zurück auf den Samstag desselben Wochenendes, also -1 Tag
+        # (Achtung: modify("+-1 days") würde in PHP einen Tag VORWÄRTS springen)
         if ($tag >= 3) {
-            $delta = (string) (6 - $tag);
-            return (int) $datum_warte_zu_setzphase->modify("+$delta days")->format("U");
+            $delta = 6 - $tag;
+            return (int) $datum_warte_zu_setzphase->modify(sprintf('%+d days', $delta))->format("U");
         }
         # Findet das Turnier am Montag oder Dienstag statt, wird es dem vorherigen Wochenende zugeordnet
         # Di == 2 -> herunterrechnen auf letzten Samstag also -(2+1) Tage
