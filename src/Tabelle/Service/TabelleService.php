@@ -71,11 +71,11 @@ class TabelleService
         $spieltag ??= (self::getAktuellenSpieltag($saison) - 1);
 
         // Rangtabelle soll nicht jedes mal neu berechnet werden müssen
-        if (!isset(self::$cacheRangtabellen[$spieltag])) {
-            self::$cacheRangtabellen[$spieltag] = self::getRangTabelle($spieltag, $saison);
+        if (!isset(self::$cacheRangtabellen[$saison][$spieltag])) {
+            self::$cacheRangtabellen[$saison][$spieltag] = self::getRangTabelle($spieltag, $saison);
         }
         // Nichtligateam haben den Rang NULL
-        return self::$cacheRangtabellen[$spieltag][$team_id]['rang'] ?? null;
+        return self::$cacheRangtabellen[$saison][$spieltag][$team_id]['rang'] ?? null;
     }
 
     /**

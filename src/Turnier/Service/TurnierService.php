@@ -381,6 +381,7 @@ class TurnierService
                 'team_id' => $teamId,
                 'teamname' => $team->getName($turnier->getSaison()),
                 'wertigkeit' => TabelleService::getTeamWertigkeit($teamId, $turnier->getSpieltag() - 1, $turnier->getSaison()),
+                'rang' => TabelleService::getTeamRang($teamId, $turnier->getSpieltag() - 1, $turnier->getSaison()),
                 'tblock' => TabelleService::getTeamBlock($teamId, $turnier->getSpieltag() - 1),
                 'freilos_gesetzt' => $anmeldung->getFreilosGesetzt(),
                 'details' => [
@@ -392,9 +393,11 @@ class TurnierService
             ];
         }
 
-        // Rangtabelle sortieren
+        // Nach Wertigkeit sortieren, bei gleicher Wertigkeit entscheidet der Platz in der Rangtabelle (#424).
+        // Teams ohne Rang (Nichtligateams) stehen bei Gleichstand hinten.
         uasort($spielenliste, static function ($teamA, $teamB) {
-            return ((int) $teamB['wertigkeit'] <=> (int) $teamA['wertigkeit']);
+            return ((int) $teamB['wertigkeit'] <=> (int) $teamA['wertigkeit'])
+                ?: (($teamA['rang'] ?? \PHP_INT_MAX) <=> ($teamB['rang'] ?? \PHP_INT_MAX));
         });
 
         return $spielenliste;
