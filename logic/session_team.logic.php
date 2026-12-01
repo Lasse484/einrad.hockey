@@ -18,7 +18,7 @@ if (!Helper::$teamcenter_no_redirect && $teamEntity->getPasswortGeaendert() === 
     die();
 }
 
-if (!Helper::$teamcenter_no_redirect && empty($teamEntity->getDetails()->getLigavertreter())) {
+if (!Helper::$teamcenter_no_redirect && empty($teamEntity->getDetails()?->getLigavertreter())) {
     Html::info("Bitte tragt vor der Nutzung des Teamcenters einen Ligavertreter ein, welcher unsere aktuellen "
         . Html::link(Nav::LINK_DSGVO, "Datenschutz-Hinweise", true, 'security')
         . " gelesen und akzeptiert hat. Beachtet bitte, dass jedes Team nur einen Ligavertreter haben kann.", esc: false);
