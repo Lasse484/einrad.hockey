@@ -103,7 +103,7 @@ if (isset($_POST["turnierergebnis_speichern"])) {
 
 // Hinweis Kaderkontrolle und Turnierreport
 $turnier_bericht = TurnierberichtRepository::get()->bericht($turnier_id);
-if (TurnierberichtService::isKaderChecked($turnier_bericht)) {
+if ($turnier_bericht === null || !TurnierberichtService::isKaderChecked($turnier_bericht)) {
     Html::info("Bitte kontrolliert die Teamkader und setzt im "
             . Html::link('../teamcenter/tc_turnier_report.php?turnier_id='
             . $turnier_id, 'Turnierreport') . " das entsprechende Häkchen.", esc: false);
