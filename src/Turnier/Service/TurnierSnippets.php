@@ -4,6 +4,8 @@ namespace App\Turnier\Service;
 
 use App\Team\Entity\Team;
 use App\Turnier\Entity\Turnier;
+use App\Tabelle\Service\TabelleService;
+use Config;
 use App\Team\Service\NLTeamService;
 use App\Team\Service\TeamValidator;
 use Html;
@@ -195,12 +197,30 @@ class TurnierSnippets
         );
     }
 
+    /**
+     * Spieltag, dessen Rangtabelle für die Blöcke der Teams in den Listen eines Turniers maßgeblich ist (#339):
+     * Der Block vor dem Spieltag des Turniers, höchstens aber der des letzten abgeschlossenen Spieltags.
+     * Vorläufige Ergebnisse eines laufenden Spieltags verändern die angezeigten Blöcke so nicht.
+     */
+    private static function blockSpieltag(Turnier $turnier): ?int
+    {
+        if ($turnier->getSaison() !== Config::SAISON) {
+            return null;
+        }
+        $abgeschlossen = TabelleService::getLetztenAbgeschlossenenSpieltag();
+        if ($turnier->getSpieltag() === null) {
+            return $abgeschlossen;
+        }
+        return min($turnier->getSpieltag() - 1, $abgeschlossen);
+    }
+
     public static function getListen(Turnier $turnier): string
     {
         $warteliste = TurnierService::getWarteliste($turnier);
         $setzliste = TurnierService::getSetzListe($turnier);
         $saison = $turnier->getSaison();
         $ausrichterId = $turnier->getAusrichter()->id();
+        $blockSpieltag = self::blockSpieltag($turnier);
 
         $freilose = [];
         foreach ($turnier->getGesetzteFreilose() as $freilos) {
@@ -213,7 +233,7 @@ class TurnierSnippets
             $html .= '<i>';
             foreach ($setzliste as $anmeldung) {
                 $teamname = e($anmeldung->getTeam()->getName($saison));
-                $block = BlockService::toString($anmeldung->getTeam());
+                $block = BlockService::toString($anmeldung->getTeam(), $blockSpieltag);
                 if ($anmeldung->getTeam()->id() === ($_SESSION['logins']['team']['id'] ?? 0)) {
                     $html .= "<span class='w3-text-green'><b>$teamname</b></span>";
                 } else {
@@ -241,7 +261,7 @@ class TurnierSnippets
             foreach ($warteliste as $anmeldung) {
                 $warteplatz = ($turnier->isSetzPhase()) ? $anmeldung->getPositionWarteliste() . ". " : "";
                 $teamname = e($anmeldung->getTeam()->getName($saison));
-                $block = BlockService::toString($anmeldung->getTeam());
+                $block = BlockService::toString($anmeldung->getTeam(), $blockSpieltag);
                 if ($anmeldung->getTeam()->id() === ($_SESSION['logins']['team']['id'] ?? 0)) {
                     $html .= "<span class='w3-text-yellow'><b>" . $warteplatz . " " . $teamname . "</b></span>";
                 } else {

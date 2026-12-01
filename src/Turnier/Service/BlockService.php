@@ -33,7 +33,10 @@ class BlockService
         return $rangTurnierBock < $rangTeamBlock;
     }
 
-    public static function toString(mixed $blockContext): string
+    /**
+     * @param int|null $spieltag Nur für Teams: Spieltag der Rangtabelle, aus dem der Block ermittelt wird.
+     */
+    public static function toString(mixed $blockContext, ?int $spieltag = null): string
     {
         if (is_a($blockContext, Turnier::class)) {
             if ($blockContext->isSpassturnier()) {
@@ -65,7 +68,7 @@ class BlockService
         }
 
         if (is_a($blockContext, Team::class)) {
-            return $blockContext->isLigaTeam() ? "(" . $blockContext->getBlock() . ")" : "";
+            return $blockContext->isLigaTeam() ? "(" . $blockContext->getBlock($spieltag) . ")" : "";
         }
 
         if (\is_string($blockContext)) {

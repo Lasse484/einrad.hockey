@@ -50,11 +50,34 @@ class TabelleService
      */
     public static function checkSpieltagLive(int $spieltag, int $saison = Config::SAISON): bool
     {
-        $phasen = TabelleRepository::get()->getPhasenBySpieltag($spieltag, $saison, );
-        return (
-            in_array('spielplan', $phasen, true) || in_array('melde', $phasen, true) || in_array('offen', $phasen, true)
-        )
-                && in_array('ergebnis', $phasen, true);
+        $phasen = TabelleRepository::get()->getPhasenBySpieltag($spieltag, $saison);
+        return in_array('ergebnis', $phasen, true)
+            && !empty(array_diff($phasen, ['ergebnis']));
+    }
+
+    /**
+     * Gibt den Spieltag zurück, der gerade läuft (es liegen schon Turnierergebnisse vor, aber noch nicht alle),
+     * oder null, wenn kein Spieltag läuft (#338).
+     */
+    public static function getLiveSpieltag(int $saison = Config::SAISON): ?int
+    {
+        $letzterSpieltagMitErgebnis = self::getAktuellenSpieltag($saison) - 1;
+        if ($letzterSpieltagMitErgebnis < 1) {
+            return null;
+        }
+        return self::checkSpieltagLive($letzterSpieltagMitErgebnis, $saison) ? $letzterSpieltagMitErgebnis : null;
+    }
+
+    /**
+     * Letzter vollständig abgeschlossener Spieltag. Läuft gerade ein Spieltag, wird dessen Vorgänger
+     * zurückgegeben, damit vorläufige Ergebnisse noch keinen Einfluss auf die Blöcke haben (#339).
+     */
+    public static function getLetztenAbgeschlossenenSpieltag(int $saison = Config::SAISON): int
+    {
+        $letzterSpieltagMitErgebnis = self::getAktuellenSpieltag($saison) - 1;
+        return self::getLiveSpieltag($saison) === null
+            ? $letzterSpieltagMitErgebnis
+            : $letzterSpieltagMitErgebnis - 1;
     }
 
     /**

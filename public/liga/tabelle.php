@@ -10,16 +10,11 @@ require_once '../../init.php';
 // Waehle uebergebene Saison, sonst aktuelle Saison
 $saison = (int) ($_GET['saison'] ?? Config::SAISON);
 
-// Erhalte aktuellen Spieltag. Der aktuelle Spieltag ist der Spieltag, an dem das nächste Turnier eingetragen wird.
-$akt_spieltag = TabelleService::getAktuellenSpieltag($saison);
+// Letzter Spieltag, für den Turnierergebnisse vorliegen
+$akt_spieltag = TabelleService::getAktuellenSpieltag($saison) - 1;
 
-// Anpassungen, sollte der Spieltag gerade gespielt werden
-if (TabelleService::checkSpieltagLive($akt_spieltag)) {
-    $live_spieltag = $akt_spieltag;
-} else {
-    $live_spieltag = -1;
-    $akt_spieltag--;
-}
+// Läuft dieser Spieltag noch, werden die Tabellen als vorläufige "Blitztabelle" gekennzeichnet (#338)
+$live_spieltag = TabelleService::getLiveSpieltag($saison) ?? -1;
 
 // Waehle uebergebenen Spieltag, sonst aktuellen Spieltag
 $gew_spieltag = isset($_GET['spieltag']) ? (int) $_GET['spieltag'] : $akt_spieltag;
@@ -77,6 +72,13 @@ include '../../templates/header.tmp.php';?>
 <p class="w3-border-top w3-border-grey w3-text-grey"><a href="#rang" class="no w3-hover-text-secondary">Zur Rangtabelle</a><span class="w3-right">Saison <?=Html::get_saison_string($saison)?></span></p>
 
 <h2 class="w3-text-secondary w3-xlarge">Spieltag <?=$gew_spieltag?></h2>
+<?php if ($gew_spieltag === $live_spieltag) { ?>
+    <p class="w3-panel w3-pale-yellow w3-leftbar w3-border-yellow w3-padding">
+        <?= Html::icon('bolt') ?>
+        <b>Blitztabelle:</b> Der <?= $live_spieltag ?>. Spieltag läuft noch. Es sind noch nicht alle Turnierergebnisse
+        eingetragen, die Tabelle ist daher vorläufig. Die Blöcke der Teams ändern sich erst, wenn der Spieltag abgeschlossen ist.
+    </p>
+<?php } // endif ?>
 
 <!-- Auswahl des Spieltages ueber der Meisterschaftstabelle -->
 <?php include '../../templates/tabellen/spieltagsauswahl.tmp.php'; ?>
@@ -99,6 +101,13 @@ include '../../templates/header.tmp.php';?>
 <p class="w3-border-top w3-border-grey w3-text-grey"><a href="#meister" class="no w3-hover-text-secondary">Zur Meisterschaftstabelle</a><span class="w3-right">Saison <?=Html::get_saison_string($saison)?></span></p>
 
 <h2 class="w3-text-secondary w3-xlarge">Spieltag <?=$gew_spieltag?></h2>
+<?php if ($gew_spieltag === $live_spieltag) { ?>
+    <p class="w3-panel w3-pale-yellow w3-leftbar w3-border-yellow w3-padding">
+        <?= Html::icon('bolt') ?>
+        <b>Blitztabelle:</b> Der <?= $live_spieltag ?>. Spieltag läuft noch. Es sind noch nicht alle Turnierergebnisse
+        eingetragen, die Tabelle ist daher vorläufig. Die Blöcke der Teams ändern sich erst, wenn der Spieltag abgeschlossen ist.
+    </p>
+<?php } // endif ?>
 
 <!-- Auswahl des Spieltages ueber der Rangtabelle -->  
 <?php include '../../templates/tabellen/spieltagsauswahl.tmp.php'; ?>
