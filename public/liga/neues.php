@@ -4,6 +4,8 @@
 /////////////////////////////////////////////////////////////////////////////
 use App\Neuigkeit\Repository\NeuigkeitRepository;
 use App\Turnier\Repository\TurnierRepository;
+use App\Turnier\Service\TurnierLinks;
+use App\Turnier\Entity\Turnier;
 use App\Ligaleitung\Service\LigaleitungService;
 
 require_once '../../init.php';
@@ -20,6 +22,14 @@ if (LigaleitungService::isLoggedIn("ligaausschuss")) {
 }
 
 $turniere = TurnierRepository::get()->getKommendeTurniere()->toArray();
+
+// Live-Turniere: Heute in der Spielplanphase (#282)
+$heute = (new DateTime())->format('Y-m-d');
+$live_turniere = array_filter($turniere, static function (Turnier $turnier) use ($heute): bool {
+    $von = $turnier->getDatum()->format('Y-m-d');
+    $bis = ($turnier->getDatumBis() ?? $turnier->getDatum())->format('Y-m-d');
+    return $turnier->isSpielplanPhase() && $von <= $heute && $heute <= $bis && TurnierLinks::spielplan($turnier) !== false;
+});
 $anz_next_turniere = count($turniere);
 $next_turniere = array_slice($turniere, 0, 4);
 
@@ -67,6 +77,17 @@ include '../../templates/header.tmp.php'; ?>
         </a>
     </div>
 
+
+    <!-- Live-Turniere (#282) -->
+    <?php foreach ($live_turniere as $live) { ?>
+        <a href="<?= e(TurnierLinks::spielplan($live)) ?>" class="no">
+            <div class="w3-panel w3-card-4 w3-tertiary w3-hover-opacity w3-padding">
+                <b><?= Html::icon("sensors") ?> Jetzt live:</b>
+                <?= e($live->getName() ?: 'Turnier') ?> in <?= e($live->getDetails()->getOrt()) ?>
+                <span class="w3-right"><?= Html::icon("sports_hockey") ?> Spielplan &amp; Ergebnisse</span>
+            </div>
+        </a>
+    <?php } // end foreach?>
 
     <!-- Responsive Container -->
     <div class="w3-row-padding w3-stretch">
