@@ -102,13 +102,18 @@ if ($allow_edit) {
         $team_b = $_POST['zeitstrafe_team_b'];
         $bericht = $_POST['zeitstrafe_bericht'];
 
-        if (!TurnierberichtValidator::validTeam($team_a)) {
+        if (!TurnierberichtValidator::validTurnierTeam($setzliste, $team_a)) {
             Html::error("Das erstgenannte Team in der Spielpaarung wurde nicht gefunden.");
             Helper::reload(get: "?turnier_id=" . $turnier->id());
         }
 
-        if (!TurnierberichtValidator::validTeam($team_b)) {
+        if (!TurnierberichtValidator::validTurnierTeam($setzliste, $team_b)) {
             Html::error("Das zweitgenannte Team in der Spielpaarung wurde nicht gefunden.");
+            Helper::reload(get: "?turnier_id=" . $turnier->id());
+        }
+
+        if ($team_a === $team_b) {
+            Html::error("Ein Team kann nicht gegen sich selbst spielen. Bitte wähle zwei verschiedene Teams aus.");
             Helper::reload(get: "?turnier_id=" . $turnier->id());
         }
 
