@@ -60,6 +60,27 @@ final class Spielplan
         return (string) ($this->teamliste[$teamId]['kuerzel'] ?? $teamId);
     }
 
+    /**
+     * Ist das Team im Turnier ein Nichtligateam (#262)?
+     */
+    public function isNlTeam(int $teamId): bool
+    {
+        return ($this->teamliste[$teamId]['details']['ligateam'] ?? 'Nein') !== 'Ja';
+    }
+
+    /**
+     * Spielt mindestens ein Nichtligateam im Turnier mit?
+     */
+    public function hatNlTeams(): bool
+    {
+        foreach (array_keys($this->teamliste) as $teamId) {
+            if ($this->isNlTeam($teamId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function getAnzahlTeams(): int
     {
         return count($this->teamliste);

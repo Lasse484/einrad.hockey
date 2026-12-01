@@ -19,7 +19,7 @@
             <?php }//end foreach?>
         </table>
     </div>
-    <?php if (in_array(null, array_column($spielplan->getTeamliste(), 'tblock'), true)) { ?>
+    <?php if ($spielplan->hatNlTeams()) { ?>
         <span class="w3-text-grey">* Nichtligateam</span>
     <?php } //endif?>
     <!-- Modal-Button -->
