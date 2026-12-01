@@ -152,11 +152,12 @@ class Html
         if ($bezeichnung !== '') {
             $bezeichnung = e($bezeichnung);
         }
+        $link = e($link);
         $bezeichnung = (!empty($icon)) ? self::icon($icon) . ' ' . $bezeichnung : $bezeichnung;
         $bezeichnung = empty($bezeichnung) ? $link : $bezeichnung;
 
         return
-            "<a href='$link' 
+            "<a href='$link'
                class='no w3-text-primary w3-hover-text-secondary' 
                style='white-space: nowrap;' 
                $new_tab>

@@ -15,7 +15,7 @@ class TurnieranmeldungTest extends TestCase
 {
     protected function provideTeamAnmeldungMock(Turnier $turnier, string $name, bool $ligateam, ?string $block, string $liste, ?int $positionWarteliste = null): int
     {
-        $teamMock = $this->createMock(Team::class);
+        $teamMock = $this->createStub(Team::class);
         $teamMock->method('getBlock')->willReturn($block);
         $teamMock->method('isLigaTeam')->willReturn($ligateam);
         $teamMock->method('getName')->willReturn($name);

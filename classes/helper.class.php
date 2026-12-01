@@ -83,9 +83,14 @@ class Helper
         }
 
         $path = Env::BASE_PATH . '/system/logs/';
-        $log_file = fopen($path . $file_name, 'a');
         $akteur = ($hide_akteur) ? '' : ' [' . self::get_akteur() . ']';
         $line = date('[Y-m-d\TH:i:s]') . $akteur . ":\n" . $line . "\n\n";
+
+        $log_file = @fopen($path . $file_name, 'a');
+        if ($log_file === false) {
+            error_log("Logdatei $file_name konnte nicht geöffnet werden: " . $line);
+            return;
+        }
 
         fwrite($log_file, $line);
         fclose($log_file);

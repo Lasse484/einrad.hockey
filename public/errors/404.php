@@ -20,7 +20,7 @@ include Env::BASE_PATH . '/templates/header.tmp.php'; ?>
 
         <?php if (!empty($link)) { ?>
             <p class="grey">
-                <?= $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . $link ?>
+                <?= e($_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . $link) ?>
             </p>
             <p>
                 <?= Html::link($link, 'Erneut versuchen', icon: 'settings_backup_restore') ?>

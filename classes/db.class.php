@@ -141,15 +141,25 @@ class db
      */
     public static function sql_backup(): string
     {
-        // Dateiname der Sicherungskopie
-        $dumpfile = "../../system/backups/" . Env::DATABASE . "." . date("Y-m-d_H-i-s") . ".sql";
+        $backupDir = Env::BASE_PATH . "/system/backups";
+        $filename = Env::DATABASE . "." . date("Y-m-d_H-i-s") . ".sql";
+        $dumpfile = $backupDir . "/" . $filename;
 
-        exec("mysqldump --user=" . Env::USER_NAME
-            . " --password=" . Env::PASSWORD
-            . " --host=" . Env::HOST_NAME
-            . " " . Env::DATABASE . " > " . $dumpfile);
+        $command = "MYSQL_PWD=" . escapeshellarg(Env::PASSWORD)
+            . " mysqldump --user=" . escapeshellarg(Env::USER_NAME)
+            . " --host=" . escapeshellarg(Env::HOST_NAME)
+            . " " . escapeshellarg(Env::DATABASE)
+            . " > " . escapeshellarg($dumpfile) . " 2>&1";
 
-        Html::info("Datenbank wurde gesichert als " . date("Y-m-d_H-i-s") . ".sql in system/backup/");
+        exec($command, $output, $exitCode);
+
+        if ($exitCode !== 0) {
+            @unlink($dumpfile);
+            Html::error("Datenbanksicherung fehlgeschlagen (Exit-Code " . $exitCode . ").");
+            return "";
+        }
+
+        Html::info("Datenbank wurde gesichert als " . $filename . " in system/backups/");
         return $dumpfile;
     }
 }

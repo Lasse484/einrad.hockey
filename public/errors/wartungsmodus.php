@@ -1,7 +1,7 @@
 <?php
 
-if (!Env::WARTUNGSMODUS) {
-    header("Location: " . Env::BASE_URL . "/liga/neues.php");
+if (!class_exists('Env') || !Env::WARTUNGSMODUS) {
+    header("Location: /liga/neues.php");
     die();
 }
 
