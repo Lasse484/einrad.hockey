@@ -1,5 +1,11 @@
 <?php /** @var \App\Spielplan\Model\Spielplan $spielplan */ ?>
 <form method="post">
+    <?php if (!($ist_ausrichter ?? true)) { ?>
+        <p class="w3-text-grey">
+            <?= Html::icon('info') ?>
+            Die Spielergebnisse könnt ihr gemeinsam eintragen. Das Turnierergebnis übermittelt der Ausrichter.
+        </p>
+    <?php } else { ?>
     <p>
         <button type="submit"
                <?= $spielplan->getTurnier()->isFinalTurnier() ? "disabled" : "" ?>
@@ -9,6 +15,7 @@
             <?= Html::icon('send') ?> In die Ligatabellen eintragen
         </button>
     </p>
+    <?php } // endif?>
     <?php if ($spielplan->getTurnier()->getPhase() == 'ergebnis') { ?>
         <p class="w3-text-green">
             <?= Html::icon('check_circle') ?>

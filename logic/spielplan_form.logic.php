@@ -13,9 +13,16 @@ use App\Turnierbericht\Service\TurnierberichtService;
 $turnier = $spielplan->getTurnier();
 
 // Besteht die Berechtigung das Turnier zu bearbeiten?
+// Alle teilnehmenden Teams dürfen Spielergebnisse eintragen, abschicken darf nur der Ausrichter (#301).
+$ist_ausrichter = Helper::$ligacenter
+    || ($_SESSION['logins']['team']['id'] ?? 0) == $turnier->getAusrichter()->id();
 if (!Helper::$ligacenter) { // Ligacenter darf alles.
-    if ((Helper::$teamcenter && ($_SESSION['logins']['team']['id'] ?? 0) != $turnier->getAusrichter()->id())) {
-        Html::error("Nur der Ausrichter kann Spielergebnisse eintragen");
+    if (
+        Helper::$teamcenter
+        && !$ist_ausrichter
+        && !array_key_exists($_SESSION['logins']['team']['id'] ?? 0, $spielplan->getTeamliste())
+    ) {
+        Html::error("Nur teilnehmende Teams können Spielergebnisse eintragen");
         Helper::reload("/liga/spielplan.php", '?turnier_id=' . $turnier_id);
     }
 
@@ -69,6 +76,11 @@ if (isset($_POST["tore_speichern"])) {
 
 //Turnierergebnisse speichern
 if (isset($_POST["turnierergebnis_speichern"])) {
+
+    if (!$ist_ausrichter) {
+        Html::error("Nur der Ausrichter kann das Turnierergebnis an den Ligaausschuss übermitteln.");
+        Helper::reload(get: "?turnier_id=" . $turnier_id);
+    }
 
     // Sind alle Spiele gespielt und kein Penalty offen?
     if (!$spielplan->istTurnierBeendet()) {
